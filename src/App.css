@@ -1,0 +1,13 @@
+.shell { max-width: 56rem; margin: 0 auto; padding: var(--space-12) var(--space-6); }
+.masthead { border-bottom: 1px solid var(--text); padding-bottom: var(--space-4); margin-bottom: var(--space-8); }
+.kicker { margin: 0 0 var(--space-2); font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.masthead h1 { font-family: var(--font-serif); font-size: var(--step-3); font-weight: 400; }
+.muted { color: var(--text-2); }
+.error { color: var(--incorrect); }
+section { margin-bottom: var(--space-12); }
+section h2 { font-size: var(--step-1); margin-bottom: var(--space-3); }
+.part-no { color: var(--accent); margin-right: var(--space-2); }
+section table { width: 100%; }
+.code { display: inline-block; width: 2.25rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 40rem) { .shell { padding: var(--space-8) var(--space-4); } th, td { padding: var(--space-2); } }
+section th.r, section td.r { width: 8rem; }

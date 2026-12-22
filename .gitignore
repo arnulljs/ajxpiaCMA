@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.tsbuildinfo
+# Imported question text is copyrighted source material: local use only, never commit or publish.
+public/bank.json

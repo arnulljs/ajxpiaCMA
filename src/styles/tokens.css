@@ -1,0 +1,33 @@
+/* Design tokens: warm neutrals, dusty-rose accent used sparingly (~5–10% of the surface). */
+:root {
+  --bg: #faf7f6;
+  --surface: #f5efef;
+  --selected: #f1e5e5;
+  --accent: #a77d84;
+  --accent-soft: #d8bfc3;
+  --text: #34302f;
+  --text-2: #6f6766; /* darkened from #817978 for AA contrast on --bg */
+  --rule: #e9e1df;
+  --correct: #4f6f58;      /* sage, AA on --bg */
+  --correct-bg: #e8efe8;
+  --incorrect: #9a4f3c;    /* muted terracotta, AA on --bg */
+  --incorrect-bg: #f5e6e1;
+
+  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-num: 'IBM Plex Sans', system-ui, sans-serif;
+
+  --measure: 68ch;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: 2.125rem;
+
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-6: 1.5rem; --space-8: 2rem; --space-12: 3rem;
+  --radius: 3px;
+
+  --t-fast: 140ms; --t-med: 190ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-med: 0ms; } }
