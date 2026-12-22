@@ -1,51 +1,51 @@
 # Question bank import report
 
-Source: question_bank.json (sha256 40230f354008…)
+Source: question_bank.json (sha256 9ad73011c854…)
 Reviewer audit applied: yes (question_quality_audit.json)
-Changes vs previous import: +0 ~9 -0
+Changes vs previous import: +0 ~14 -0
 
 ## Totals
 
 | Metric | Value |
 |---|---|
-| Records | 342 |
-| Unique (not duplicates) | 341 |
-| Status | duplicate 1 · needs-review 1 · practice-only 2 · ready 338 |
-| By part (unique) | Part 1 178 · Part 2 163 |
-| By type (unique) | categorize 6 · dropdown 7 · essay 2 · multi 6 · numeric 10 · ordering 4 · single 306 |
-| Difficulty (unique) | high 103 · low 15 · medium 124 · unclassified 99 |
-| Answer key by (unique) | generated 200 · publisher 116 · reviewer 25 |
-| Explanations (unique) | correct choice only 87 · every choice explained 224 · general explanation 25 · model answers (partial) 1 · model answers 1 · none 3 |
-| Explanation tables | 9 |
+| Records | 512 |
+| Unique (not duplicates) | 511 |
+| Status | duplicate 1 · needs-review 1 · practice-only 2 · ready 508 |
+| By part (unique) | Part 1 265 · Part 2 246 |
+| By type (unique) | categorize 19 · dropdown 57 · essay 2 · multi 56 · numeric 60 · ordering 11 · single 306 |
+| Difficulty (unique) | high 201 · low 15 · medium 196 · unclassified 99 |
+| Answer key by (unique) | generated 370 · publisher 116 · reviewer 25 |
+| Explanations (unique) | correct choice only 87 · every choice explained 274 · general explanation 145 · model answers (partial) 1 · model answers 1 · none 3 |
+| Explanation tables | 59 |
 | With source reference (url/page) | 98 |
 | Case children | 38 in 8 cases |
-| Stems with exhibits (table/image/list) | 16 |
-| Classification | inferred 329 · official 12 |
+| Stems with exhibits (table/image/list) | 24 |
+| Classification | inferred 499 · official 12 |
 | Reviewer key status (audited) | caveat 6 · confirmed 35 · questionable 1 |
 
 ## Coverage of ready questions vs. syllabus weights
 
-**Part 1** — 176 ready (158 standalone, 3 cases)
+**Part 1** — 263 ready (245 standalone, 3 cases)
 
 | Section | Weight | Ready | Share | Subtopics |
 |---|---:|---:|---:|---|
-| 1A External Financial Reporting Decisions | 15% | 29 | 16% | 1A1 14 · 1A2 15 |
-| 1B Planning, Budgeting, and Forecasting | 20% | 40 | 23% | 1B1 9 · 1B2 4 · 1B3 9 · 1B4 9 · 1B5 6 · 1B6 3 |
-| 1C Performance Management | 20% | 33 | 19% | 1C1 20 · 1C2 7 · 1C3 6 |
-| 1D Cost Management | 15% | 26 | 15% | 1D1 6 · 1D2 7 · 1D3 5 · 1D4 5 · 1D5 3 |
-| 1E Internal Controls | 15% | 23 | 13% | 1E1 14 · 1E2 9 |
-| 1F Technology and Analytics | 15% | 25 | 14% | 1F1 5 · 1F2 5 · 1F3 5 · 1F4 10 |
+| 1A External Financial Reporting Decisions | 15% | 44 | 17% | 1A1 17 · 1A2 27 |
+| 1B Planning, Budgeting, and Forecasting | 20% | 56 | 21% | 1B1 10 · 1B2 5 · 1B3 14 · 1B4 12 · 1B5 11 · 1B6 4 |
+| 1C Performance Management | 20% | 48 | 18% | 1C1 26 · 1C2 10 · 1C3 12 |
+| 1D Cost Management | 15% | 43 | 16% | 1D1 10 · 1D2 12 · 1D3 7 · 1D4 8 · 1D5 6 |
+| 1E Internal Controls | 15% | 34 | 13% | 1E1 21 · 1E2 13 |
+| 1F Technology and Analytics | 15% | 38 | 14% | 1F1 6 · 1F2 7 · 1F3 7 · 1F4 18 |
 
-**Part 2** — 162 ready (144 standalone, 3 cases)
+**Part 2** — 245 ready (227 standalone, 3 cases)
 
 | Section | Weight | Ready | Share | Subtopics |
 |---|---:|---:|---:|---|
-| 2A Financial Statement Analysis | 18% | 31 | 19% | 2A1 5 · 2A2 13 · 2A3 5 · 2A4 8 |
-| 2B Corporate Finance | 25% | 44 | 27% | 2B1 7 · 2B2 10 · 2B3 7 · 2B4 6 · 2B5 8 · 2B6 6 |
-| 2C Business Decision Analysis | 22% | 33 | 20% | 2C1 12 · 2C2 13 · 2C3 8 |
-| 2D Enterprise Risk Management | 10% | 15 | 9% | 2D1 15 |
-| 2E Capital Investment Decisions | 10% | 15 | 9% | 2E1 3 · 2E2 12 |
-| 2F Professional Ethics | 15% | 24 | 15% | 2F1 5 · 2F2 11 · 2F3 8 |
+| 2A Financial Statement Analysis | 18% | 47 | 19% | 2A1 6 · 2A2 21 · 2A3 8 · 2A4 12 |
+| 2B Corporate Finance | 25% | 60 | 24% | 2B1 9 · 2B2 14 · 2B3 10 · 2B4 10 · 2B5 8 · 2B6 9 |
+| 2C Business Decision Analysis | 22% | 49 | 20% | 2C1 16 · 2C2 20 · 2C3 13 |
+| 2D Enterprise Risk Management | 10% | 27 | 11% | 2D1 27 |
+| 2E Capital Investment Decisions | 10% | 29 | 12% | 2E1 8 · 2E2 21 |
+| 2F Professional Ethics | 15% | 33 | 13% | 2F1 6 · 2F2 16 · 2F3 11 |
 
 ## Exam capacity
 
@@ -57,9 +57,13 @@ Changes vs previous import: +0 ~9 -0
 
 - `cma11.p1.t1.me.0060_0820` (needs-review): reviewer marked the answer key questionable
 
-## Informational (20)
+## Informational (25)
 
+- 1 × source answer table shows Year 2 cost of goods sold at 60.3% of sales; $785,000 / $1,300,000 = 60.38%, which rounds to 60.4%. The keyed answer is unaffected.
+- 1 × the source explanation is missing a closing parenthesis after "$3,120,000".
 - 20 × text extracted from PDF; line breaks follow the PDF layout
+- 1 × the source rationale ends mid-sentence ("…but not process transactions,").
+- 2 × restored a line break lost in extraction
 
 ## Duplicates
 
