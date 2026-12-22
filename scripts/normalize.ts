@@ -17,9 +17,18 @@ const hash = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).dige
 // Wiley's namespaced <wileyml:b>/<wileyml:i> → <strong>/<em>; any other '<' that is not an allowed tag
 // is literal text (e.g. "the <IR> Framework") and is escaped so it displays as written.
 const ALLOWED = new RegExp(`^</?(${INLINE_TAGS.join('|')})(\\s+class=['"][\\w\\s-]*['"])?\\s*/?>`, 'i')
+// Line breaks the scraper dropped between list items ("10 units3,000 additional…", "attained.The overall…")
+// are restored as "\n"; nothing else changes. Questions where this happens get an info issue (see GLUED).
+const GLUED = [/([a-z])(\d{1,3},\d{3}\s)/g, /([a-z]{2}\.)([A-Z][a-z]+\s)/g]
 export function inline(s: string): string {
-  const t = s.replace(/<(\/?)wileyml:b>/g, '<$1strong>').replace(/<(\/?)wileyml:i>/g, '<$1em>')
+  const t = GLUED.reduce((x, re) => x.replace(re, '$1\n$2'), s).replace(/<(\/?)wileyml:b>/g, '<$1strong>').replace(/<(\/?)wileyml:i>/g, '<$1em>')
   return t.replace(/<[^<]*?(>|$)/g, m => (ALLOWED.test(m) ? m : m.replace(/</g, '&lt;').replace(/>/g, '&gt;')))
+}
+/** Defects in the source itself, found in the full review. Recorded for the reader; the text is not corrected. */
+const SOURCE_NOTES: Record<string, string> = {
+  'pdf2020.p2.mcq.01': 'source answer table shows Year 2 cost of goods sold at 60.3% of sales; $785,000 / $1,300,000 = 60.38%, which rounds to 60.4%. The keyed answer is unaffected.',
+  'ima_2024_11_e_p1_002': 'the source rationale ends mid-sentence ("…but not process transactions,").',
+  'cbq2025.C008-1.03': 'the source explanation is missing a closing parenthesis after "$3,120,000".',
 }
 const text = (t: unknown): Block[] => (typeof t === 'string' && t.trim() ? [{ kind: 'text', text: inline(t) }] : [])
 const table = (t: Raw): Block[] =>
@@ -111,6 +120,8 @@ export function normalize(raw: Raw, rawSha256: string, audit?: Audit): Bank {
     const issues: string[] = []
     if ((q.extraction_warnings ?? []).length) issues.push('info: text extracted from PDF; line breaks follow the PDF layout')
     if (JSON.stringify(content).includes('�')) issues.push('info: source text contains unreadable characters (�)')
+    if (GLUED.some(re => new RegExp(re.source).test(JSON.stringify(q).replace(/\\[nrt]/g, ' ')))) issues.push('info: restored a line break lost in extraction')
+    if (SOURCE_NOTES[q.id]) issues.push(`info: ${SOURCE_NOTES[q.id]}`)
     return {
       ...content,
       review: r ? { keyStatus: AUDIT_KEY[r.answer_correctness as keyof typeof AUDIT_KEY], notes: r.issues ?? [] } : null,

@@ -32,7 +32,7 @@ export function logicalLines(s: string): string[] {
     if (!l) continue
     const prev = out[out.length - 1]
     const wrap = prev !== undefined && (/^[=a-z]/.test(l) || (!/[.:;?!]$/.test(prev) && !/\s=\s/.test(prev) && !/\s=\s/.test(l) && !/^(\d+[.)]|[•\-–])\s/.test(l)))
-    if (wrap) out[out.length - 1] = `${prev} ${l}`
+    if (wrap) out[out.length - 1] = /[A-Za-z]-$/.test(prev) ? `${prev}${l}` : `${prev} ${l}`
     else out.push(l)
   }
   return out

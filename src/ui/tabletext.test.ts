@@ -40,3 +40,18 @@ describe('header splits', () => {
     expect(headerFor(['Sales increase', '(units) Probability'], 3)).toBeNull()
   })
 })
+
+describe('review fixes', () => {
+  it('keeps "Year n … = …" schedules as lines under their header', () => {
+    const t = 'Quint’s payback period is 3.7 years as shown below.\nAfter-tax cash flow Investment less cash flow\nYear 1 $60,000 x .6 = $36,000 $104,000\nYear 2 $60,000 x .6 = $36,000 68,000\nYear 3 $60,000 x .6 = $36,000 32,000\nYear 4 $80,000 x .6 = $48,000 $32,000 ÷ $48,000 = .667\nPayback period = 3.7 years'
+    const s = splitTables(t)
+    expect(s.map(x => x.kind)).toEqual(['prose', 'schedule', 'prose'])
+    expect((s[1] as { lines: string[] }).lines[0]).toBe('After-tax cash flow Investment less cash flow')
+  })
+  it('reads "+110,000" rows and all-pipe rows', () => {
+    const doran = splitTables('Net income $920,000\nDepreciation expense +110,000\nIncrease in payables +45,000\nIncrease in receivables -73,000\nCash flow $1,018,000')
+    expect(doran[0].kind).toBe('table')
+    const p = splitTables('| Finished goods produced | 160,000 units\n| Raw materials purchased | 500,000 pounds\n| Cost per pound | $2.02')[0] as { rows: string[][] }
+    expect(p.rows[0]).toEqual(['Finished goods produced', '160,000 units'])
+  })
+})

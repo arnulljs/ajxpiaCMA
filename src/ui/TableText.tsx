@@ -4,10 +4,11 @@
 import { useSyncExternalStore } from 'react'
 import { Rich } from './Blocks.tsx'
 
-const FIG = /^[(−-]?[$€£¥]?\(?[\d.][\d.,]*%?\)?$/
+const FIG = /^[(+−-]?[$€£¥]?\(?[\d.][\d.,]*%?\)?$/
 const strip = (s: string) => s.replace(/<[^>]+>/g, '')
 
 export type Segment = { kind: 'prose'; text: string } | { kind: 'table'; caption: string[]; rows: string[][]; lines: string[] }
+  | { kind: 'schedule'; lines: string[] }
 
 /** Split a source row into [label, ...figures]; a small integer right after a word stays in the label ("Year 1"). */
 export function cells(line: string): string[] {
@@ -32,6 +33,18 @@ export function splitTables(text: string): Segment[] {
   let prose: string[] = []
   const flush = () => { if (prose.length) out.push({ kind: 'prose', text: prose.join('\n') }); prose = [] }
   for (let i = 0; i < lines.length;) {
+    // A schedule whose rows carry working ("Year 1 $60,000 x .6 = $36,000 $104,000"): cells can't be split
+    // safely, so the source line layout is kept, under its header line when there is one.
+    const lead = /^(\S+) \d+\b/.exec(lines[i].trim())?.[1]
+    let k = i
+    while (lead && k < lines.length && lines[k].trim().startsWith(lead + ' ') && /^\S+ \d+\b/.test(lines[k].trim())) k++
+    if (lead && k - i >= 3 && lines.slice(i, k).some(l => /\s=\s/.test(l))) {
+      const head = prose.length && isHeader(prose[prose.length - 1]) ? [prose.pop()!] : []
+      flush()
+      out.push({ kind: 'schedule', lines: [...head, ...lines.slice(i, k)] })
+      i = k
+      continue
+    }
     let j = i
     while (j < lines.length && isData(lines[j])) j++
     const run = lines.slice(i, j)
@@ -41,7 +54,10 @@ export function splitTables(text: string): Segment[] {
     const caption: string[] = []
     while (caption.length < 2 && prose.length && isHeader(prose[prose.length - 1])) caption.unshift(prose.pop()!)
     flush()
-    out.push({ kind: 'table', caption, rows: run.map(cells), lines: [...caption, ...run] })
+    const rows = run.map(cells)
+    // Rows written "| a | b" all start with an empty cell: drop it rather than mistake row 1 for a header.
+    if (rows.every(r => r[0] === '')) rows.forEach(r => r.shift())
+    out.push({ kind: 'table', caption, rows, lines: [...caption, ...run] })
     i = j
   }
   flush()

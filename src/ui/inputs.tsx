@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import type { Interaction } from '../domain/schema.ts'
 import type { Answer, Result } from '../engine/grade.ts'
-import { MathAware } from './Derivation.tsx'
 import { Blocks, Rich } from './Blocks.tsx'
 
 type Props<K extends Interaction['kind']> = {
@@ -52,9 +51,8 @@ export function ChoiceInput({ it, answer, result, onChange, qid }: Props<'single
               )}
               {/* Per-choice tables/images are part of the explanation: never shown before the answer is submitted. */}
               {result && c.extra.length > 0 && <Blocks blocks={c.extra} className="choice-extra working" />}
-              {result && c.rationale && (c.extra.some(b => b.kind === 'table')
-                ? <Rich as="p" className={`rationale ${key ? 'key' : ''}`} html={c.rationale} />
-                : <MathAware className={`rationale ${key ? 'key' : ''}`} html={c.rationale} />)}
+              {result && c.rationale && (
+                <Blocks blocks={[{ kind: 'text', text: c.rationale }]} className={`rationale ${key ? 'key' : ''}`} math={!c.extra.some(b => b.kind === 'table')} />)}
             </span>
           </label>
         )

@@ -16,7 +16,7 @@ export function Rich({ html, as: Tag = 'span', className }: { html: string; as?:
 export function paragraphs(text: string): string[] {
   return text.split(/\n\s*\n/).map(p => {
     const lines = p.split('\n').map(l => l.trim()).filter(Boolean)
-    return lines.reduce((acc, l, i) => (i === 0 ? l : /^([•\-–]|\d+[.)])\s/.test(l) ? `${acc}<br>${l}` : `${acc} ${l}`), '')
+    return lines.reduce((acc, l, i) => (i === 0 ? l : /^([•\-–]|\d+[.)])\s/.test(l) ? `${acc}<br>${l}` : /[A-Za-z]-$/.test(acc) ? `${acc}${l}` : `${acc} ${l}`), '')
   }).filter(Boolean)
 }
 
@@ -52,6 +52,8 @@ export function Blocks({ blocks, className, math }: { blocks: Block[]; className
         switch (b.kind) {
           case 'text': return splitTables(b.text).map((seg, k) => seg.kind === 'table'
             ? <ExtractedTable key={`${i}.${k}`} seg={seg} />
+            : seg.kind === 'schedule'
+              ? <div key={`${i}.${k}`} className="xtable-lines schedule">{seg.lines.map((l, j) => <Rich key={j} as="div" html={l} />)}</div>
             : math
               ? seg.text.split(/\n\s*\n/).map((p, j) => <MathAware key={`${i}.${k}.${j}`} html={p} />)
               : paragraphs(seg.text).map((p, j) => <Rich key={`${i}.${k}.${j}`} as="p" html={p} />))
