@@ -15,6 +15,12 @@ button.primary {
   padding: var(--space-2) var(--space-4); font-weight: 500; transition: background var(--t-fast) var(--ease);
 }
 button.primary:hover:not(:disabled) { background: #1f1c1b; }
+/* Unclassed buttons get the quiet secondary look; :where() keeps specificity at zero so contextual rules still win. */
+:where(button:not([class])) {
+  background: transparent; color: var(--text); border: 1px solid var(--rule); border-radius: var(--radius);
+  padding: var(--space-2) var(--space-4); font-weight: 500; transition: border-color var(--t-fast) var(--ease);
+}
+:where(button:not([class])):hover:not(:disabled) { border-color: var(--accent-soft); }
 button.link { background: none; border: 0; padding: var(--space-1) 0; color: var(--text-2); }
 button.link:hover { color: var(--text); }
 .q-nav button:not(.primary), .order-btns button {
