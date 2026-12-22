@@ -12,7 +12,7 @@ export interface ItemState {
   submittedAt: number | null
   flagged: boolean
   timeMs: number // active time on the question before submitting
-  confidence: Confidence | null // optional, given before submitting
+  confidence: Confidence | null // optional; can be given or changed after submitting
 }
 
 export interface Session {
@@ -56,7 +56,7 @@ export const setAnswer = (s: Session, id: string, answer: Answer, now = Date.now
   s.items[id].result ? s : setItem(s, id, { answer }, now) // submitted answers are final
 
 export const setConfidence = (s: Session, id: string, confidence: Confidence | null, now = Date.now()) =>
-  s.items[id].result ? s : setItem(s, id, { confidence }, now)
+  setItem(s, id, { confidence }, now)
 
 export const finish = (s: Session, now = Date.now()) => touch(s, { finishedAt: s.finishedAt ?? now }, now)
 

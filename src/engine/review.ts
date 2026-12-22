@@ -15,6 +15,10 @@ export interface ReviewRecord {
   attempts: number
 }
 
+/** Review record rebuilt from all of a question's scored attempts, oldest first. */
+export const replay = (id: string, xs: { correct: boolean; confidence: Confidence | null; at: number }[]) =>
+  [...xs].sort((a, b) => a.at - b.at).reduce<ReviewRecord | undefined>((r, a) => schedule(r, id, a.correct, a.confidence, a.at), undefined)
+
 export function schedule(prev: ReviewRecord | undefined, questionId: string, correct: boolean, confidence: Confidence | null, now = Date.now()): ReviewRecord {
   const conf = confidence ?? REVIEW.unknownConfidence
   let intervalDays: number, successes: number

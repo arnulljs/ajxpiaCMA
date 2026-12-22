@@ -399,3 +399,4 @@ dl.meta dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 40rem) {
   .choice-extra.working table.data td, .choice-extra.working table.data th { white-space: normal; min-width: 5rem; }
 }
+.confidence-after { margin: var(--space-4) 0 0; }

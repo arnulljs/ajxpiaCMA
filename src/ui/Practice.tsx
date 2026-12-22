@@ -18,6 +18,7 @@ interface Props {
   onPracticeMore: (sections: string[]) => void
   starred: Set<string>
   onStar: (id: string) => void
+  onReconfide: (sessionId: string, questionId: string, c: Confidence | null) => void
 }
 
 const mmss = (ms: number) => {
@@ -25,7 +26,7 @@ const mmss = (ms: number) => {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
 }
 
-export function Practice({ bank, initial, onSubmitted, onExit, onPracticeMore, starred, onStar }: Props) {
+export function Practice({ bank, initial, onSubmitted, onExit, onPracticeMore, starred, onStar, onReconfide }: Props) {
   const [s, setS] = useState(initial)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [showTimer, setShowTimer] = useState(false)
@@ -98,7 +99,7 @@ export function Practice({ bank, initial, onSubmitted, onExit, onPracticeMore, s
 
   const view = (
     <QuestionView bank={bank} q={q} answer={item.answer} result={item.result} onAnswer={onAnswer} onSubmit={onSubmit}
-      inCase={!!kase} confidence={item.confidence} onConfidence={(c: Confidence | null) => setS(x => setConfidence(x, qid, c))}
+      inCase={!!kase} confidence={item.confidence} onConfidence={(c: Confidence | null) => { setS(x => setConfidence(x, qid, c)); if (item.result) onReconfide(s.id, qid, c) }}
       transferFor={s.transferFor[qid] ?? null} />
   )
 

@@ -32,6 +32,16 @@ export function QuestionView(p: Props) {
   const props: any = { answer, result, onChange: p.onAnswer, qid: q.id }
   const it = q.interaction
   const canSubmit = !!p.onSubmit && !result
+  const confidence = p.onConfidence && it.kind !== 'essay' ? (
+    <fieldset className="confidence">
+      <legend className="sr-only">{result ? 'How sure were you? (optional)' : 'How sure are you? (optional)'}</legend>
+      <span className="muted" aria-hidden="true">{result ? 'How sure were you?' : 'How sure?'}</span>
+      {CONF.map(([c, label]) => (
+        <button key={c} type="button" aria-pressed={p.confidence === c}
+          className={p.confidence === c ? 'on' : ''} onClick={() => p.onConfidence!(p.confidence === c ? null : c)}>{label}</button>
+      ))}
+    </fieldset>
+  ) : null
 
   return (
     <article className="question" aria-label="Question">
@@ -63,21 +73,13 @@ export function QuestionView(p: Props) {
             <button type="submit" className="primary" disabled={!isAnswered(answer)}>
               {it.kind === 'essay' ? 'Show model answers' : 'Submit answer'}
             </button>
-            {p.onConfidence && it.kind !== 'essay' && (
-              <fieldset className="confidence">
-                <legend className="sr-only">How sure are you? (optional)</legend>
-                <span className="muted" aria-hidden="true">How sure?</span>
-                {CONF.map(([c, label]) => (
-                  <button key={c} type="button" aria-pressed={p.confidence === c}
-                    className={p.confidence === c ? 'on' : ''} onClick={() => p.onConfidence!(p.confidence === c ? null : c)}>{label}</button>
-                ))}
-              </fieldset>
-            )}
+            {confidence}
           </div>
         )}
         {canSubmit && it.kind === 'categorize' && <p className="hint">Drag items into categories, or use each item’s menu.</p>}
       </form>
 
+      {result && confidence && <div className="confidence-after">{confidence}</div>}
       {result && <Feedback q={q} result={result} publisher={source?.publisher ?? q.provenance.sourceId} />}
 
       {!p.exam && (

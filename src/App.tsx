@@ -5,9 +5,10 @@ import { loadBank } from './domain/loadBank.ts'
 import type { ItemState, Mode, Session } from './engine/session.ts'
 import { newSession } from './engine/session.ts'
 import type { Attempt } from './engine/store.ts'
-import { addAttempt, allAttempts, allExams, allReviews, getMeta, getSession, saveReview, saveSession, setMeta } from './engine/store.ts'
+import { addAttempt, putAttempt, allAttempts, allExams, allReviews, getMeta, getSession, saveReview, saveSession, setMeta } from './engine/store.ts'
 import type { ReviewRecord } from './engine/review.ts'
-import { schedule } from './engine/review.ts'
+import { replay, schedule } from './engine/review.ts'
+import type { Confidence } from './engine/session.ts'
 import type { ExamAttempt } from './engine/exam.ts'
 import type { History } from './engine/select.ts'
 import { Home } from './ui/Home.tsx'
@@ -105,7 +106,7 @@ export function App() {
   /** Every scored answer: append to the attempt log and update that question's review schedule. */
   const record = (attempt: Attempt) => {
     setAttempts(xs => [...xs, attempt])
-    addAttempt(attempt).catch(() => {})
+    addAttempt(attempt).then(id => setAttempts(xs => xs.map(a => (a === attempt ? { ...a, id } : a))), () => {})
     if (attempt.answer.kind === 'essay') return
     setReviews(m => {
       const r = schedule(m.get(attempt.questionId), attempt.questionId, attempt.correct, attempt.confidence, attempt.at)
@@ -113,6 +114,19 @@ export function App() {
       return new Map(m).set(r.questionId, r)
     })
   }
+  /** Confidence given or changed after answering: update that attempt, then rebuild the question's schedule. */
+  const reconfide = (sessionId: string, qid: string, confidence: Confidence | null) => setAttempts(xs => {
+    const mine = xs.filter(a => a.questionId === qid && a.sessionId === sessionId)
+    const target = mine[mine.length - 1]
+    if (!target) return xs
+    const updated = { ...target, confidence }
+    // ponytail: if the add hasn't returned an id yet (clicked within ms of submitting), only memory is updated
+    if (updated.id !== undefined) putAttempt(updated).catch(() => {})
+    const next = xs.map(a => (a === target ? updated : a))
+    const r = replay(qid, next.filter(a => a.questionId === qid && a.answer.kind !== 'essay'))
+    if (r) { saveReview(r).catch(() => {}); setReviews(m => new Map(m).set(qid, r)) }
+    return next
+  })
   const onSubmitted = (s: Session, qid: string, item: ItemState) => record({
     questionId: qid, sessionId: s.id, mode: s.mode, confidence: item.confidence, answer: item.answer,
     correct: !!item.result?.correct, firstAttempt: !history.seen.has(qid), at: Date.now(), timeMs: Math.round(item.timeMs),
@@ -128,7 +142,7 @@ export function App() {
   const session = running ? active[running] : undefined
   const examRunning = exams.some(x => x.status === 'in-progress')
   const page = route === 'session' && session
-    ? <Practice key={session.id} bank={bank} starred={starred} onStar={toggleStar} initial={session} onSubmitted={onSubmitted} onExit={exitSession}
+    ? <Practice key={session.id} bank={bank} starred={starred} onStar={toggleStar} onReconfide={reconfide} initial={session} onSubmitted={onSubmitted} onExit={exitSession}
         onPracticeMore={sections => { exitSession(session); setSeed({ sections }); go('focus') }} />
     : route === 'focus' || route === 'gym'
       ? <Setup key={route} data={data} preset={route} seed={seed} active={active[route]} onStart={start} onResume={() => resume(route)} />

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Bank, Question } from '../domain/schema.ts'
 import { allocate, defaultFilters, isCalculation, select } from './select.ts'
-import { dueQueue, priority, schedule } from './review.ts'
+import { dueQueue, priority, replay, schedule } from './review.ts'
 import { abandon, answer, endSection, planExam, reopen, startExam, tick, visibility } from './exam.ts'
 import { analyse, evidence } from './analytics.ts'
 import { EXAM } from '../config/exam.ts'
@@ -151,5 +151,16 @@ describe('analytics', () => {
     expect(evidence({ right: 9, n: 10 })).toBe('preliminary')
     expect(evidence({ right: 10, n: 20 })).toBe('developing')
     expect(evidence({ right: 16, n: 20 })).toBe('consistent')
+  })
+})
+
+describe('confidence changed after answering', () => {
+  it('replaying attempts equals scheduling them in order', () => {
+    const t = 2_000 * DAY
+    const xs = [{ correct: false, confidence: null, at: t }, { correct: true, confidence: 'very' as const, at: t + 3 * DAY }]
+    const step = schedule(schedule(undefined, 'q', false, null, t), 'q', true, 'very', t + 3 * DAY)
+    expect(replay('q', [...xs].reverse())).toEqual(step)
+    expect(replay('q', [{ correct: true, confidence: 'guess', at: t }])!.intervalDays).toBe(1)
+    expect(replay('q', [{ correct: true, confidence: 'very', at: t }])!.intervalDays).toBe(7)
   })
 })
