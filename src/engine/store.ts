@@ -1,13 +1,16 @@
 // IndexedDB persistence (native API, no wrapper library). Separate stores per record type:
 //   sessions: practice sessions (resume state) · attempts: one row per submitted answer · meta: small key-values
 import type { Answer } from './grade.ts'
-import type { Session } from './session.ts'
+import type { Confidence, Session } from './session.ts'
+import type { ExamAttempt } from './exam.ts'
+import type { ReviewRecord } from './review.ts'
 
 export interface Attempt {
   id?: number
   questionId: string
   sessionId: string
-  mode: Session['mode']
+  mode: Session['mode'] | 'exam'
+  confidence: Confidence | null
   answer: Answer
   correct: boolean
   firstAttempt: boolean
@@ -20,12 +23,18 @@ let dbPromise: Promise<IDBDatabase> | null = null
 
 function db(): Promise<IDBDatabase> {
   dbPromise ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1)
-    req.onupgradeneeded = () => {
+    const req = indexedDB.open(DB_NAME, 2)
+    req.onupgradeneeded = e => {
       const d = req.result
-      d.createObjectStore('sessions', { keyPath: 'id' })
-      d.createObjectStore('attempts', { keyPath: 'id', autoIncrement: true }).createIndex('questionId', 'questionId')
-      d.createObjectStore('meta')
+      if (e.oldVersion < 1) {
+        d.createObjectStore('sessions', { keyPath: 'id' })
+        d.createObjectStore('attempts', { keyPath: 'id', autoIncrement: true }).createIndex('questionId', 'questionId')
+        d.createObjectStore('meta')
+      }
+      if (e.oldVersion < 2) {
+        d.createObjectStore('exams', { keyPath: 'id' })
+        d.createObjectStore('reviews', { keyPath: 'questionId' })
+      }
     }
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => { dbPromise = null; reject(req.error) }
@@ -48,3 +57,8 @@ export const getSession = (id: string) => run<Session | undefined>('sessions', '
 export const saveSession = (session: Session) => run('sessions', 'readwrite', s => s.put(session)).then(() => {})
 export const allAttempts = () => run<Attempt[]>('attempts', 'readonly', s => s.getAll())
 export const addAttempt = (a: Attempt) => run('attempts', 'readwrite', s => s.add(a)).then(() => {})
+export const allSessions = () => run<Session[]>('sessions', 'readonly', s => s.getAll())
+export const saveExam = (x: ExamAttempt) => run('exams', 'readwrite', s => s.put(x)).then(() => {})
+export const allExams = () => run<ExamAttempt[]>('exams', 'readonly', s => s.getAll())
+export const saveReview = (r: ReviewRecord) => run('reviews', 'readwrite', s => s.put(r)).then(() => {})
+export const allReviews = () => run<ReviewRecord[]>('reviews', 'readonly', s => s.getAll())

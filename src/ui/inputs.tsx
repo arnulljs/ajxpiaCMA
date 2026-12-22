@@ -43,13 +43,14 @@ export function ChoiceInput({ it, answer, result, onChange, qid }: Props<'single
             <span className="letter" aria-hidden="true">{LETTERS[i]}</span>
             <span className="choice-body">
               <Rich html={c.text} />
-              {c.extra.length > 0 && <Blocks blocks={c.extra} className="choice-extra" />}
               {result && (
                 <span className="choice-status">
                   {key && <Mark ok label={multi ? (sel ? 'Correct, selected' : 'Correct, not selected') : 'Correct answer'} />}
                   {!key && sel && <Mark ok={false} label="Your answer" />}
                 </span>
               )}
+              {/* Per-choice tables/images are part of the explanation: never shown before the answer is submitted. */}
+              {result && c.extra.length > 0 && <Blocks blocks={c.extra} className="choice-extra working" />}
               {result && c.rationale && <Rich as="p" className={`rationale ${key ? 'key' : ''}`} html={c.rationale} />}
             </span>
           </label>

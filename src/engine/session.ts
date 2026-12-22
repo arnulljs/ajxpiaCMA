@@ -3,7 +3,8 @@ import type { Bank, Question } from '../domain/schema.ts'
 import type { Answer, Result } from './grade.ts'
 import { emptyAnswer, grade } from './grade.ts'
 
-export interface Scope { part: 1 | 2 | null; sections: string[] } // empty sections = whole part
+export type Confidence = 'guess' | 'somewhat' | 'very'
+export type Mode = 'dropin' | 'focus' | 'gym' | 'review'
 
 export interface ItemState {
   answer: Answer
@@ -11,53 +12,35 @@ export interface ItemState {
   submittedAt: number | null
   flagged: boolean
   timeMs: number // active time on the question before submitting
+  confidence: Confidence | null // optional, given before submitting
 }
 
 export interface Session {
   id: string
-  mode: 'dropin'
-  scope: Scope
+  mode: Mode
+  label: string // human description of the scope
+  part: 1 | 2 | null
   questionIds: string[]
   index: number
   items: Record<string, ItemState>
+  deadline: number | null // optional time limit (epoch ms)
+  transferFor: Record<string, string> // review: unseen question id → the missed question it stands in for
+  finishedAt: number | null
   createdAt: number
   updatedAt: number
 }
 
-/** Ready questions in scope, cases kept together in their own order. Units (a standalone question or a whole case)
- *  the candidate has never attempted come first; each group is shuffled. */
-export function buildPool(bank: Bank, scope: Scope, seen: Set<string>, rand = Math.random): string[] {
-  const inScope = (q: Question) =>
-    (q.status === 'ready' || q.status === 'practice-only') &&
-    (scope.part === null || q.part === scope.part) &&
-    (!scope.sections.length || scope.sections.includes(q.section))
-  const byId = new Map(bank.questions.map(q => [q.id, q]))
-  const units: string[][] = []
-  const done = new Set<string>()
-  for (const q of bank.questions) {
-    if (!inScope(q) || done.has(q.id)) continue
-    const c = q.caseId ? bank.cases.find(c => c.id === q.caseId) : undefined
-    // A case enters the pool whole, or not at all, so its children are never shown out of context.
-    const unit = c ? c.childIds.filter(id => inScope(byId.get(id)!)) : [q.id]
-    if (c && unit.length !== c.childIds.length) { unit.forEach(id => done.add(id)); continue }
-    unit.forEach(id => done.add(id))
-    units.push(unit)
-  }
-  const shuffle = <T,>(xs: T[]) => {
-    for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]] }
-    return xs
-  }
-  const fresh = units.filter(u => !u.some(id => seen.has(id)))
-  const repeat = units.filter(u => u.some(id => seen.has(id)))
-  return [...shuffle(fresh), ...shuffle(repeat)].flat()
-}
-
-export function newSession(bank: Bank, scope: Scope, questionIds: string[], now = Date.now()): Session {
+export function newSession(
+  bank: Bank, opts: { mode: Mode; label: string; part: 1 | 2 | null; limitMinutes?: number | null; transferFor?: Record<string, string> },
+  questionIds: string[], now = Date.now(),
+): Session {
   const byId = new Map(bank.questions.map(q => [q.id, q]))
   return {
-    id: `s-${now.toString(36)}`, mode: 'dropin', scope, questionIds, index: 0, createdAt: now, updatedAt: now,
+    id: `s-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`, mode: opts.mode, label: opts.label, part: opts.part,
+    questionIds, index: 0, createdAt: now, updatedAt: now, finishedAt: null,
+    deadline: opts.limitMinutes ? now + opts.limitMinutes * 60_000 : null, transferFor: opts.transferFor ?? {},
     items: Object.fromEntries(questionIds.map(id => [id, {
-      answer: emptyAnswer(byId.get(id)!.interaction), result: null, submittedAt: null, flagged: false, timeMs: 0,
+      answer: emptyAnswer(byId.get(id)!.interaction), result: null, submittedAt: null, flagged: false, timeMs: 0, confidence: null,
     }])),
   }
 }
@@ -71,6 +54,11 @@ export const goTo = (s: Session, index: number, now = Date.now()) =>
 
 export const setAnswer = (s: Session, id: string, answer: Answer, now = Date.now()) =>
   s.items[id].result ? s : setItem(s, id, { answer }, now) // submitted answers are final
+
+export const setConfidence = (s: Session, id: string, confidence: Confidence | null, now = Date.now()) =>
+  s.items[id].result ? s : setItem(s, id, { confidence }, now)
+
+export const finish = (s: Session, now = Date.now()) => touch(s, { finishedAt: s.finishedAt ?? now }, now)
 
 export const toggleFlag = (s: Session, id: string, now = Date.now()) => setItem(s, id, { flagged: !s.items[id].flagged }, now)
 

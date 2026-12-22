@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Bank, Question } from '../domain/schema.ts'
 import { emptyAnswer, grade, parseNumber } from './grade.ts'
-import { buildPool, newSession, progress, setAnswer, submit } from './session.ts'
+import { newSession, progress, setAnswer, submit } from './session.ts'
+import { defaultFilters, select } from './select.ts'
 
 const q = (id: string, interaction: Question['interaction'], extra: Partial<Question> = {}): Question => ({
   id, part: 1, section: '1A', subtopic: '1A1', cso: ['1A1'], classification: 'inferred', topic: '', los: null, tags: [],
@@ -54,6 +55,8 @@ describe('grade', () => {
   })
 })
 
+export const fixture = { q, choices }
+
 describe('session', () => {
   const caseKids = ['k1', 'k2'].map(id => q(id, { kind: 'single', choices: choices(2), correct: 0 }, { caseId: 'C' }))
   const bank: Bank = {
@@ -68,14 +71,14 @@ describe('session', () => {
     ],
   }
   it('pool: excludes non-ready and other parts, keeps cases whole and in order, puts unseen first', () => {
-    const pool = buildPool(bank, { part: 1, sections: [] }, new Set(['a']))
+    const pool = select(bank, defaultFilters(1), { seen: new Set(['a']), lastWrong: new Set() }, null).ids
     expect(pool).not.toContain('r')
     expect(pool).not.toContain('p2')
     expect(pool.indexOf('k2')).toBe(pool.indexOf('k1') + 1)
     expect(pool.at(-1)).toBe('a')
   })
   it('submitted answers are final; progress counts', () => {
-    let s = newSession(bank, { part: 1, sections: [] }, ['a', 'b'])
+    let s = newSession(bank, { mode: 'dropin', label: 't', part: 1 }, ['a', 'b'])
     s = setAnswer(s, 'a', { kind: 'single', choice: 0 })
     s = submit(s, bank.questions[0])
     expect(setAnswer(s, 'a', { kind: 'single', choice: 1 })).toBe(s)
