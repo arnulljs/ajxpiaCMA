@@ -22,7 +22,22 @@ export function splitTop(s: string, sep: RegExp): string[] {
 }
 
 // Sentence ends: ". " or "; " followed by a capital, digit, currency or "(" — decimals like $1.25 have no space.
-export const sentences = (s: string) => splitTop(s, /^(?:[.]\s+(?=[A-Z0-9$€£¥(])|;\s+)/).map(x => x.trim()).filter(Boolean)
+const splitSentences = (s: string) => splitTop(s, /^(?:[.]\s+(?=[A-Z0-9$€£¥(])|;\s+)/).map(x => x.trim()).filter(Boolean)
+
+/** Source lines, re-joined where a PDF wrapped mid-sentence; a line starting with "=" continues the equation above. */
+export function logicalLines(s: string): string[] {
+  const out: string[] = []
+  for (const raw of s.split('\n')) {
+    const l = raw.trim()
+    if (!l) continue
+    const prev = out[out.length - 1]
+    const wrap = prev !== undefined && (/^[=a-z]/.test(l) || (!/[.:;?!]$/.test(prev) && !/\s=\s/.test(prev) && !/\s=\s/.test(l) && !/^(\d+[.)]|[•\-–])\s/.test(l)))
+    if (wrap) out[out.length - 1] = `${prev} ${l}`
+    else out.push(l)
+  }
+  return out
+}
+export const sentences = (s: string) => logicalLines(s).flatMap(splitSentences)
 const EQ = /^\s=\s/
 export const hasMath = (s: string) => /\s=\s/.test(s)
 
@@ -34,6 +49,22 @@ function Step({ text }: { text: string }) {
   const colon = lhs.lastIndexOf(': ')
   if (colon > -1) { lead = lhs.slice(0, colon + 1); lhs = lhs.slice(colon + 2) }
   // A left side that reads as prose ("rises by", "is") is a sentence, not an equation.
+  // A long sum of figures ("$456,900 + $45,600 depreciation − …") reads better as a column, one term per line.
+  const terms = splitTop(lhs, /^\s(?=[+\u2212-]\s)/).map(t => t.trim())
+  if (lhs.length > 48 && parts.length === 2 && terms.length >= 3 && terms.every(t => /^([+\u2212-]\s)?[($€£¥\d.]/.test(t))) {
+    return (
+      <div className="d-step">
+        {lead && <Rich as="p" className="d-prose" html={lead} />}
+        <div className="d-eq d-sum" role="group">
+          {terms.map((t, i) => {
+            const m = /^([+\u2212-])\s(.*)$/.exec(t)
+            return <div className="d-row" key={i}><span className="d-op">{m ? m[1] : ''}</span><Rich className="d-rhs" html={m ? m[2] : t} /></div>
+          })}
+          <div className="d-row d-total"><span className="d-op">=</span><Rich className="d-rhs d-result" html={parts[1].replace(/[.;]$/, '')} /></div>
+        </div>
+      </div>
+    )
+  }
   if (lhs.length > 48 || /\b(by|to|of|at|is|are|was|be)$/i.test(lhs.trim())) return <Rich as="p" className="d-prose" html={text} />
   const rhs = parts.slice(1)
   // A trailing clause after the result (", so current tax is …") is prose, not part of the result.

@@ -2,6 +2,7 @@
 import type { Block } from '../domain/schema.ts'
 import { badMarkup } from '../domain/validate.ts'
 import { MathAware } from './Derivation.tsx'
+import { ExtractedTable, splitTables } from './TableText.tsx'
 
 /** Inline rich text. Markup was vetted at import; anything unexpected is shown as plain text, never injected. */
 export function Rich({ html, as: Tag = 'span', className }: { html: string; as?: 'span' | 'p' | 'div'; className?: string }) {
@@ -49,7 +50,11 @@ export function Blocks({ blocks, className, math }: { blocks: Block[]; className
     <div className={className}>
       {blocks.map((b, i) => {
         switch (b.kind) {
-          case 'text': return paragraphs(b.text).map((p, j) => math ? <MathAware key={`${i}.${j}`} html={p} /> : <Rich key={`${i}.${j}`} as="p" html={p} />)
+          case 'text': return splitTables(b.text).map((seg, k) => seg.kind === 'table'
+            ? <ExtractedTable key={`${i}.${k}`} seg={seg} />
+            : math
+              ? seg.text.split(/\n\s*\n/).map((p, j) => <MathAware key={`${i}.${k}.${j}`} html={p} />)
+              : paragraphs(seg.text).map((p, j) => <Rich key={`${i}.${k}.${j}`} as="p" html={p} />))
           case 'table': return <DataTable key={i} align={b.table.align} data={b.table.data} />
           case 'list': return <ul key={i} className="stem-list">{b.items.map((x, j) => <li key={j}><Rich html={x} /></li>)}</ul>
           case 'image': return <img key={i} className="exhibit-img" src={b.src} alt={b.alt ?? 'Exhibit'} />
