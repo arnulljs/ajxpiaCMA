@@ -29,6 +29,8 @@ export interface Data {
   reviews: Map<string, ReviewRecord>
   exams: ExamAttempt[]
   history: History
+  starred: Set<string>
+  toggleStar: (id: string) => void
 }
 
 export interface StartOpts { mode: Mode; label: string; part: 1 | 2 | null; ids: string[]; limitMinutes?: number | null; transferFor?: Record<string, string> }
@@ -51,12 +53,14 @@ export function App() {
   const [route, setRoute] = useState<Route>((location.hash.replace(/^#\/?/, '') as Route) || '')
   const [error, setError] = useState<string | null>(null)
   const [seed, setSeed] = useState<{ sections: string[] } | null>(null)
+  const [starred, setStarred] = useState<Set<string>>(new Set())
 
   useEffect(() => {
     (async () => {
       const b = await loadBank()
       const ids = new Set(b.questions.map(q => q.id))
-      const [att, rev, ex] = await Promise.all([allAttempts(), allReviews(), allExams()])
+      const [att, rev, ex, st] = await Promise.all([allAttempts(), allReviews(), allExams(), getMeta<string[]>('starred')])
+      setStarred(new Set((st ?? []).filter(id => ids.has(id))))
       const act: Partial<Record<Mode, Session>> = {}
       for (const m of MODES) {
         const id = await getMeta<string>(`active.${m}`)
@@ -80,7 +84,13 @@ export function App() {
 
   if (error) return <main className="shell"><p role="alert" className="error">{error}</p></main>
   if (!bank) return <main className="shell"><p className="muted" aria-live="polite">Loading question bank…</p></main>
-  const data: Data = { bank, attempts, reviews, exams, history }
+  const toggleStar = (id: string) => setStarred(s => {
+    const next = new Set(s)
+    if (!next.delete(id)) next.add(id)
+    setMeta('starred', [...next]).catch(() => {})
+    return next
+  })
+  const data: Data = { bank, attempts, reviews, exams, history, starred, toggleStar }
 
   const start = async (o: StartOpts) => {
     const s = newSession(bank, { mode: o.mode, label: o.label, part: o.part, limitMinutes: o.limitMinutes, transferFor: o.transferFor }, o.ids)
@@ -118,7 +128,7 @@ export function App() {
   const session = running ? active[running] : undefined
   const examRunning = exams.some(x => x.status === 'in-progress')
   const page = route === 'session' && session
-    ? <Practice key={session.id} bank={bank} initial={session} onSubmitted={onSubmitted} onExit={exitSession}
+    ? <Practice key={session.id} bank={bank} starred={starred} onStar={toggleStar} initial={session} onSubmitted={onSubmitted} onExit={exitSession}
         onPracticeMore={sections => { exitSession(session); setSeed({ sections }); go('focus') }} />
     : route === 'focus' || route === 'gym'
       ? <Setup key={route} data={data} preset={route} seed={seed} active={active[route]} onStart={start} onResume={() => resume(route)} />

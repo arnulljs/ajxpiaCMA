@@ -34,6 +34,7 @@ export function BankPage({ data }: { data: Data }) {
   const [source, setSource] = useState('')
   const [kind, setKind] = useState('')
   const [key, setKey] = useState('')
+  const [onlyStarred, setOnlyStarred] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
 
   const rows = useMemo(() => {
@@ -41,8 +42,8 @@ export function BankPage({ data }: { data: Data }) {
     return bank.questions.filter(q =>
       (!part || String(q.part) === part) && (!section || q.section === section) && (!status || q.status === status) &&
       (!source || q.provenance.sourceId === source) && (!kind || (kind === 'calc' ? isCalculation(q) : q.interaction.kind === kind)) &&
-      (!key || q.provenance.answerKey === key) && words.every(w => text(q).includes(w)))
-  }, [bank, query, part, section, status, source, kind, key])
+      (!key || q.provenance.answerKey === key) && (!onlyStarred || data.starred.has(q.id)) && words.every(w => text(q).includes(w)))
+  }, [bank, query, part, section, status, source, kind, key, onlyStarred, data.starred])
   const shown = rows.slice(0, 200)
   const ready = bank.questions.filter(q => q.status === 'ready')
   const preview = open ? bank.questions.find(q => q.id === open) : undefined
@@ -93,6 +94,7 @@ export function BankPage({ data }: { data: Data }) {
         <select aria-label="Answer key" value={key} onChange={e => setKey(e.target.value)}>
           <option value="">Any key source</option><option value="publisher">Publisher key</option><option value="reviewer">Reviewer key</option><option value="generated">Generated</option>
         </select>
+        <label className="check"><input type="checkbox" checked={onlyStarred} onChange={e => setOnlyStarred(e.target.checked)} /> Starred only ({data.starred.size})</label>
       </form>
       <p className="muted num" aria-live="polite">{rows.length} match{rows.length > 200 && ' · showing the first 200'}</p>
 
@@ -110,7 +112,7 @@ export function BankPage({ data }: { data: Data }) {
                   <td className="num">{q.subtopic}</td>
                   <td>{q.interaction.kind}</td>
                   <td>{q.provenance.answerKey}</td>
-                  <td><span className={`st ${q.status}`}>{q.status}</span>{q.issues.filter(i => !i.startsWith('info:')).length > 0 && <span className="tag warn">issue</span>}</td>
+                  <td>{data.starred.has(q.id) && <span className="star on" aria-label="Starred">★ </span>}<span className={`st ${q.status}`}>{q.status}</span>{q.issues.filter(i => !i.startsWith('info:')).length > 0 && <span className="tag warn">issue</span>}</td>
                 </tr>
               )
             })}
@@ -121,7 +123,9 @@ export function BankPage({ data }: { data: Data }) {
       {preview && (
         <div className="modal" role="dialog" aria-modal="true" aria-label={`Preview ${preview.id}`} onClick={e => { if (e.target === e.currentTarget) setOpen(null) }}>
           <div className="modal-box wide">
-            <div className="modal-head"><span className="qid">{preview.id}</span><button type="button" className="link" onClick={() => setOpen(null)}>Close ✕</button></div>
+            <div className="modal-head"><span className="qid">{preview.id}</span><span><button type="button" className={`link star ${data.starred.has(preview.id) ? 'on' : ''}`} aria-pressed={data.starred.has(preview.id)}
+              onClick={() => data.toggleStar(preview.id)}>{data.starred.has(preview.id) ? '★ Starred' : '☆ Star'}</button>{' '}
+              <button type="button" className="link" onClick={() => setOpen(null)}>Close ✕</button></span></div>
             <QuestionView bank={bank} q={preview} answer={keyAnswer(preview)} result={grade(preview, keyAnswer(preview))} onAnswer={() => {}} />
             <dl className="meta">
               <dt>Status</dt><dd>{preview.status}{preview.duplicateOf && ` of ${preview.duplicateOf}`}</dd>

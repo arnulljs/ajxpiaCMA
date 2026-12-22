@@ -96,7 +96,7 @@ export function normalize(raw: Raw, rawSha256: string, audit?: Audit): Bank {
   const questions: Question[] = raw.questions.map((q: Raw): Question => {
     const answerKey = KEY[q.answer_source as keyof typeof KEY]
     const r = reviews.get(q.id)
-    const explanation: Block[] = [...text(q.explanation ?? q.reviewer_explanation), ...table(q.explanation_table)]
+    const explanation: Block[] = [...table(q.explanation_table), ...text(q.explanation ?? q.reviewer_explanation)] // worked table first, commentary after
     const content = {
       id: q.id, part: Number(q.part) as 1 | 2, section: q.section, subtopic: q.subtopic, cso: q.cso,
       classification: q.cso_source === 'official' ? 'official' as const : 'inferred' as const,

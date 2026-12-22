@@ -372,3 +372,30 @@ dl.meta dd { margin: 0; overflow-wrap: anywhere; }
   .setup-row { gap: var(--space-4); }
 }
 .nw { white-space: nowrap; }
+
+/* ---------- derivations: math explanations laid out step by step ---------- */
+.derivation { margin: var(--space-2) 0 var(--space-3); display: grid; gap: var(--space-2); }
+.derivation .d-prose { margin: 0; }
+.d-eq { display: grid; grid-template-columns: max-content auto 1fr; column-gap: var(--space-2); row-gap: 2px;
+  padding: var(--space-2) var(--space-3); border-left: 2px solid var(--accent-soft); background: color-mix(in srgb, var(--surface) 60%, transparent);
+  font-variant-numeric: tabular-nums lining-nums; }
+.d-row { display: contents; }
+.d-lhs { text-align: right; color: var(--text-2); max-width: 16rem; }
+.d-op { color: var(--accent); text-align: center; }
+.d-rhs { font-family: var(--font-serif); font-size: 1.05em; }
+.d-result { font-weight: 600; font-family: var(--font-sans); font-size: 1em; color: var(--text); }
+.rationale.derivation { font-size: var(--step--1); }
+@media (max-width: 40rem) {
+  .d-eq { grid-template-columns: auto 1fr; }
+  .d-lhs { grid-column: 1 / -1; text-align: left; max-width: none; }
+  .d-lhs:empty { display: none; }
+}
+.d-note { color: var(--text-2); }
+.star.on { color: var(--accent); }
+.starred { margin-top: var(--space-8); }
+.bank-filters .check { margin: 0; font-size: var(--step--1); }
+.choice > *, .choice-extra, .modal-box .choice { min-width: 0; }
+.choice-extra .table-scroll { max-width: 100%; }
+@media (max-width: 40rem) {
+  .choice-extra.working table.data td, .choice-extra.working table.data th { white-space: normal; min-width: 5rem; }
+}

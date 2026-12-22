@@ -1,6 +1,7 @@
 // Renders content blocks (stems, scenarios, explanations). Text may carry the vetted inline-HTML subset.
 import type { Block } from '../domain/schema.ts'
 import { badMarkup } from '../domain/validate.ts'
+import { MathAware } from './Derivation.tsx'
 
 /** Inline rich text. Markup was vetted at import; anything unexpected is shown as plain text, never injected. */
 export function Rich({ html, as: Tag = 'span', className }: { html: string; as?: 'span' | 'p' | 'div'; className?: string }) {
@@ -43,12 +44,12 @@ export function DataTable({ align, data, caption }: { align: string[]; data: str
   )
 }
 
-export function Blocks({ blocks, className }: { blocks: Block[]; className?: string }) {
+export function Blocks({ blocks, className, math }: { blocks: Block[]; className?: string; math?: boolean }) {
   return (
     <div className={className}>
       {blocks.map((b, i) => {
         switch (b.kind) {
-          case 'text': return paragraphs(b.text).map((p, j) => <Rich key={`${i}.${j}`} as="p" html={p} />)
+          case 'text': return paragraphs(b.text).map((p, j) => math ? <MathAware key={`${i}.${j}`} html={p} /> : <Rich key={`${i}.${j}`} as="p" html={p} />)
           case 'table': return <DataTable key={i} align={b.table.align} data={b.table.data} />
           case 'list': return <ul key={i} className="stem-list">{b.items.map((x, j) => <li key={j}><Rich html={x} /></li>)}</ul>
           case 'image': return <img key={i} className="exhibit-img" src={b.src} alt={b.alt ?? 'Exhibit'} />

@@ -16,6 +16,8 @@ interface Props {
   onSubmitted: (s: Session, questionId: string, item: ItemState) => void
   onExit: (s: Session) => void
   onPracticeMore: (sections: string[]) => void
+  starred: Set<string>
+  onStar: (id: string) => void
 }
 
 const mmss = (ms: number) => {
@@ -23,7 +25,7 @@ const mmss = (ms: number) => {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
 }
 
-export function Practice({ bank, initial, onSubmitted, onExit, onPracticeMore }: Props) {
+export function Practice({ bank, initial, onSubmitted, onExit, onPracticeMore, starred, onStar }: Props) {
   const [s, setS] = useState(initial)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [showTimer, setShowTimer] = useState(false)
@@ -78,6 +80,7 @@ export function Practice({ bank, initial, onSubmitted, onExit, onPracticeMore }:
       } else if (e.key === 'ArrowRight' && !typing) go(s.index + 1)
       else if (e.key === 'ArrowLeft' && !typing) go(s.index - 1)
       else if (k === 'F') setS(x => toggleFlag(x, qid))
+      else if (k === 'S') onStar(qid)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -112,6 +115,8 @@ export function Practice({ bank, initial, onSubmitted, onExit, onPracticeMore }:
           : <button type="button" className="link" aria-pressed={showTimer} onClick={() => setShowTimer(v => !v)}>
               {showTimer ? <span className="num">{mmss(liveMs)}</span> : 'Timer'}
             </button>}
+        <button type="button" className={`link star ${starred.has(qid) ? 'on' : ''}`} aria-pressed={starred.has(qid)} title="Star to review later (S)"
+          onClick={() => onStar(qid)}>{starred.has(qid) ? '★ Starred' : '☆ Star'}</button>
         <button type="button" className={`link flag ${item.flagged ? 'on' : ''}`} aria-pressed={item.flagged}
           onClick={() => setS(x => toggleFlag(x, qid))}>{item.flagged ? '⚑ Flagged' : '⚐ Flag'}</button>
       </div>

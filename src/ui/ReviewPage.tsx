@@ -80,6 +80,17 @@ export function ReviewPage({ data, active, onStart, onResume }: Props) {
         </section>
       )}
 
+      <section aria-labelledby="star-h" className="starred">
+        <h2 id="star-h">Starred questions</h2>
+        {data.starred.size === 0
+          ? <p className="muted">Star any question while practising (☆ or the S key) to collect it here.</p>
+          : <>
+              <p className="muted num">{data.starred.size} starred. They stay here until you unstar them.</p>
+              <button type="button" onClick={() => onStart({ mode: 'review', label: 'Starred', part: null,
+                ids: data.bank.questions.filter(q => data.starred.has(q.id)).map(q => q.id) })}>Practise starred questions</button>
+            </>}
+      </section>
+
       <details className="method">
         <summary>How scheduling works</summary>
         <p>First interval: right and very sure {REVIEW.initialDays.correct.very} days; right and somewhat sure {REVIEW.initialDays.correct.somewhat};

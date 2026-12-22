@@ -111,7 +111,7 @@ function Feedback({ q, result, publisher }: { q: Question; result: Result; publi
       {(q.explanation.blocks.length > 0 || hasRationales) && (
         <p className="by">{by}{!q.explanation.blocks.length && ' — given under each choice above.'}</p>
       )}
-      {q.explanation.blocks.length > 0 && <Blocks blocks={q.explanation.blocks} className="explanation" />}
+      {q.explanation.blocks.length > 0 && <Blocks blocks={q.explanation.blocks} className="explanation" math={!q.explanation.blocks.some(b => b.kind === 'table')} />}
       {!essay && !q.explanation.blocks.length && !hasRationales && (
         <p className="muted">The source provides no explanation for this question.</p>
       )}

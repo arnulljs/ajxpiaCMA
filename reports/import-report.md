@@ -1,8 +1,8 @@
 # Question bank import report
 
-Source: question_bank.json (sha256 55228e8bb297…)
+Source: question_bank.json (sha256 40230f354008…)
 Reviewer audit applied: yes (question_quality_audit.json)
-Changes vs previous import: +0 ~0 -0
+Changes vs previous import: +0 ~9 -0
 
 ## Totals
 
@@ -15,8 +15,8 @@ Changes vs previous import: +0 ~0 -0
 | By type (unique) | categorize 6 · dropdown 7 · essay 2 · multi 6 · numeric 10 · ordering 4 · single 306 |
 | Difficulty (unique) | high 103 · low 15 · medium 124 · unclassified 99 |
 | Answer key by (unique) | generated 200 · publisher 116 · reviewer 25 |
-| Explanations (unique) | correct choice only 87 · every choice explained 224 · general explanation 25 · model answers 1 · none 4 |
-| Explanation tables | 1 |
+| Explanations (unique) | correct choice only 87 · every choice explained 224 · general explanation 25 · model answers (partial) 1 · model answers 1 · none 3 |
+| Explanation tables | 9 |
 | With source reference (url/page) | 98 |
 | Case children | 38 in 8 cases |
 | Stems with exhibits (table/image/list) | 16 |
