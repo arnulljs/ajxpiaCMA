@@ -417,3 +417,44 @@ dl.meta dd { margin: 0; overflow-wrap: anywhere; }
 .d-sum { grid-template-columns: 1.25rem 1fr; }
 .d-sum .d-total > * { border-top: 1px solid var(--text-2); padding-top: 2px; }
 .rationale > p:first-child { margin-top: 0; } .rationale p { margin: 0 0 var(--space-2); }
+
+/* ---------- touch screens (phones and tablets) ---------- */
+@media (pointer: coarse) {
+  /* ~44px tap targets; layout is unchanged, only the hit area grows. */
+  button, select, .topbar nav a { min-height: 44px; }
+  .topbar nav a { display: inline-flex; align-items: center; }
+  .xtable-toggle button { min-height: 36px; padding: 0 var(--space-3); }
+  input[type='checkbox'], input[type='radio'] { width: 1.125rem; height: 1.125rem; }
+  .bank-filters select, .bank-filters input { font-size: var(--step-0); } /* 16px stops iOS zooming on focus */
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 40rem) {
+  .shell { padding-top: var(--space-6); }
+  .masthead { margin-top: 0; margin-bottom: var(--space-6); }
+  .masthead h1 { font-size: var(--step-2); }
+
+  /* One header row: brand, then the nav as a swipeable strip that fades at the edge instead of wrapping. */
+  .topbar { flex-wrap: nowrap; align-items: center; gap: var(--space-4); padding-top: 0; padding-bottom: 0; }
+  .topbar > :first-child { flex: none; }
+  .topbar nav { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: var(--space-4);
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); padding-right: var(--space-6); }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar nav a { flex: none; white-space: nowrap; }
+
+  /* Bank: filters in a two-column grid; the results table becomes a stacked list. */
+  .bank-filters { display: grid; grid-template-columns: 1fr 1fr; }
+  .bank-filters .search, .bank-filters .check { grid-column: 1 / -1; }
+  .bank-filters select { width: 100%; min-width: 0; }
+  .bank-list thead { display: none; }
+  .bank-list tr { display: flex; flex-wrap: wrap; column-gap: var(--space-3); row-gap: var(--space-1); padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+  .bank-list td { display: block; border: 0; padding: 0; font-size: var(--step--1); color: var(--text-2); }
+  .bank-list td:first-child { flex-basis: 100%; font-size: var(--step-0); color: var(--text); }
+}
+
+/* ---------- tablets: scale everything (all sizes are rem) up ~6% for arm's-length reading ---------- */
+@media (pointer: coarse) and (min-width: 40.01rem) {
+  html { font-size: 106.25%; }
+}
+/* Radios and checkboxes inside flex rows must not be squeezed by long labels. */
+input[type='radio'], input[type='checkbox'] { flex: none; }
