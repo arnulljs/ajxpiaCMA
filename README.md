@@ -1,6 +1,6 @@
 # ajxpiaCMA
 
-**visit:** [ajxpiacma.vercel.app](https://ajxpiacma.vercel.app)
+**visit:** [https://arnulljs.github.io/ajxpiaCMA/](https://arnulljs.github.io/ajxpiaCMA/)
 
 CMA question bank and exam simulator (personal study tool).
 
