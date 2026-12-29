@@ -1,5 +1,7 @@
 # ajxpiaCMA
 
+visit: ajxpiacma.vercel.app
+
 CMA question bank and exam simulator (personal study tool).
 
 ## Data
